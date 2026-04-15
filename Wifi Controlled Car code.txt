@@ -1,0 +1,110 @@
+#define BLYNK_PRINT Serial
+#define BLYNK_TEMPLATE_ID ""
+#define BLYNK_DEVICE_NAME "WiFi Car"
+#define BLYNK_AUTH_TOKEN ""
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+char ssid[] = "Niranjan's Galaxy";
+char pass[] = "@niranjan_08";
+
+// Motor Pins
+int IN1 = D1;
+int IN2 = D2;
+int IN3 = D3;
+int IN4 = D4;
+int ENA = D5;
+int ENB = D6;
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  stopCar();
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+// Forward
+BLYNK_WRITE(V0) {
+  if (param.asInt()) forward();
+  else stopCar();
+}
+
+// Backward
+BLYNK_WRITE(V1) {
+  if (param.asInt()) backward();
+  else stopCar();
+}
+
+// Left
+BLYNK_WRITE(V2) {
+  if (param.asInt()) left();
+  else stopCar();
+}
+
+// Right
+BLYNK_WRITE(V3) {
+  if (param.asInt()) right();
+  else stopCar();
+}
+
+// Optional Stop Button
+BLYNK_WRITE(V4) {
+  if (param.asInt()) stopCar();
+}
+
+void loop() {
+  Blynk.run();
+}
+
+// Movement Functions
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, 800);
+  analogWrite(ENB, 800);
+}
+
+void backward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, 800);
+  analogWrite(ENB, 800);
+}
+
+void left() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, 800);
+  analogWrite(ENB, 800);
+}
+
+void right() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, 800);
+  analogWrite(ENB, 800);
+}
+
+void stopCar() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}

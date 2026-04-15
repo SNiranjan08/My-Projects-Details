@@ -1,0 +1,31 @@
+import numpy as np
+import torch
+from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
+
+# 1. Load your recorded data
+data = np.load('physical-ai-challange-2026/workshop/dev/docker/workspace/dataset/demo_20260414-194806.npy') # Replace with your real filename
+
+# 2. Initialize a LeRobot Dataset
+# This creates the structure LeRobot needs for training
+dataset = LeRobotDataset.create(
+    repo_id="your_username/so101_pick_place",
+    fps=30,
+    robot_type="so101",
+    features={
+        "observation.state": {"dtype": "float32", "shape": (6,)},
+        "action": {"dtype": "float32", "shape": (6,)},
+    }
+)
+
+# 3. Add the episode
+# In Behavioral Cloning, 'action' is often just the 'next state'
+for i in range(len(data) - 1):
+    dataset.add_frame({
+        "observation.state": data[i],
+        "action": data[i+1], # The AI learns to reach the next position
+    })
+
+dataset.save_episode()
+print("✅ Dataset converted and ready for LeRobot!")
+
+convert npy to py (npy is in binary for that is the data base)

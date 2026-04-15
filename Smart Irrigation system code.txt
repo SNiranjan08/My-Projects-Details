@@ -1,0 +1,67 @@
+#define BLYNK_PRINT Serial
+#define BLYNK_TEMPLATE_ID ""
+#define BLYNK_DEVICE_NAME "Smart Irrigation"
+#define BLYNK_AUTH_TOKEN ""
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+char ssid[] = "Niranjan's Galaxy";
+char pass[] = "@niranjan_08";
+
+#define SOIL_PIN A0
+#define RELAY_PIN D1
+
+int soilValue = 0;
+bool autoMode = false;
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, HIGH); // Relay OFF (Active LOW)
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+// Manual Pump Control
+BLYNK_WRITE(V1) {
+  if (!autoMode) {
+    int state = param.asInt();
+    if (state == 1) {
+      digitalWrite(RELAY_PIN, LOW); // ON
+    } else {
+      digitalWrite(RELAY_PIN, HIGH); // OFF
+    }
+  }
+}
+
+// Auto Mode ON/OFF
+BLYNK_WRITE(V2) {
+  autoMode = param.asInt();
+}
+
+void loop() {
+  Blynk.run();
+
+  soilValue = analogRead(SOIL_PIN);
+
+  // Convert to percentage (approx)
+  int moisturePercent = map(soilValue, 1023, 300, 0, 100);
+
+  Blynk.virtualWrite(V0, moisturePercent);
+
+  Serial.print("Moisture: ");
+  Serial.println(moisturePercent);
+
+  // AUTO IRRIGATION LOGIC
+  if (autoMode) {
+    if (moisturePercent < 30) {
+      digitalWrite(RELAY_PIN, LOW);  // Pump ON
+    } else {
+      digitalWrite(RELAY_PIN, HIGH); // Pump OFF
+    }
+  }
+
+  delay(1000);
+}
